@@ -53,7 +53,7 @@ H2 leak test: p ~ 0.01 on leaky data, p ~ 0.3 on clean data (seeded tests).
 Defensive auditing only. The repo contains no audio-poisoning or jailbreak generators.
 
 ## Team
-benisobahasa, Elis Fajariyati, Mathias Trinko.
+Indah Rohmayani (benisobahasa), Elis Fajariyati, Mathias Trinko.
 
 ## License
 MIT, Copyright (c) 2026 benisobahasa, Elis Fajariyati, and Mathias Trinko. See `LICENSE`.
