@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use PSDA, please cite it as below."
+title: "PSDA: Phonetic-Semantic Discrepancy Audit"
+version: 0.1.0
+type: software
+license: MIT
+authors:
+  - alias: "benisobahasa"
+  - family-names: "Fajariyati"
+    given-names: "Elis"
+  - family-names: "Trinko"
+    given-names: "Mathias"

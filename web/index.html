@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PSDA – Phonetic Integrity Audit</title>
+<style>
+:root{--bg:#f7f7f5;--fg:#1c1c1a;--mut:#6b6b66;--card:#fff;--bd:#dcdcd6;--ac:#0f6e56;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--fg:#ececea;--mut:#9a9a94;--card:#1e1e1c;--bd:#3a3a36;--ac:#5dcaa5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141413;--fg:#ececea;--mut:#9a9a94;--card:#1e1e1c;--bd:#3a3a36;--ac:#5dcaa5;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;padding:16px;max-width:720px;margin-inline:auto}
+h1{font-size:20px;margin:4px 0}p.s{color:var(--mut);margin:0 0 12px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:12px 0}
+button{background:var(--ac);color:var(--bg);border:0;border-radius:8px;padding:10px 14px;font-size:15px;font-weight:600}
+textarea{width:100%;min-height:110px;box-sizing:border-box;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:8px;font:12px monospace}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:8px}.k div{border:1px solid var(--bd);border-radius:8px;padding:8px}.k b{display:block;font-size:20px;color:var(--ac)}
+.t{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:4px 6px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+label{display:block;margin:8px 0;color:var(--mut)}small{color:var(--mut)}
+</style></head><body>
+<h1>PSDA: Phonetic-Semantic Discrepancy Audit</h1>
+<p class="s">Prototipe audit integritas dataset suara berbasis fonem. Tempel data JSONL atau jalankan simulasi.</p>
+<div class="c"><button id="demo">Jalankan simulasi (1.500 sampel)</button>
+<label><input type="checkbox" id="norm" checked> Normalisasi per aksen</label>
+<small>Simulasi memvalidasi logika algoritma, bukan bukti pada audio nyata.</small></div>
+<div class="c"><b>Data Anda (JSONL)</b><br><small>Per baris: {"id","expected","heard","accent","emotion","topic","label"}. expected = fonem dari transkrip (G2P), heard = keluaran phone recognizer.</small>
+<textarea id="in"></textarea><br><button id="run">Audit data</button></div>
+<div id="out"></div>
+<p class="s">© 2026 benisobahasa, Elis Fajariyati, Mathias Trinko · MIT License · Prototipe riset, belum divalidasi pada audio nyata.</p>
+<script>
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function errs(e,h){const n=e.length,m=h.length,D=[];for(let i=0;i<=n;i++){D.push(new Array(m+1).fill(0));D[i][0]=i}
+for(let j=0;j<=m;j++)D[0][j]=j;
+for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(e[i-1]===h[j-1]?0:1));
+const f=new Array(n).fill(0);let i=n,j=m;
+while(i>0||j>0){if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+(e[i-1]===h[j-1]?0:1)){if(e[i-1]!==h[j-1])f[i-1]=1;i--;j--}
+else if(i>0&&D[i][j]===D[i-1][j]+1){f[i-1]=1;i--}else{if(i>0)f[i-1]=1;j--}}return f}
+function maxWin(a,w){if(!a.length)return 0;if(a.length<=w)return a.reduce((x,y)=>x+y,0)/a.length;let s=0,b=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=w)s-=a[i-w];if(i>=w-1)b=Math.max(b,s/w)}return b}
+function med(a){const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]||0}
+function rz(v,ref){const m=med(ref),d=Math.max(1.4826*med(ref.map(x=>Math.abs(x-m))),0.02);return v.map(x=>(x-m)/d)}
+function score(D,norm){const big={},uni={},V=new Set();
+D.forEach(d=>{const h=d.heard;h.forEach(p=>V.add(p));for(let i=0;i<h.length;i++){uni[h[i]]=(uni[h[i]]||0)+1;if(i)big[h[i-1]+'|'+h[i]]=(big[h[i-1]+'|'+h[i]]||0)+1}});
+const v=V.size;
+D.forEach(d=>{d.per=maxWin(errs(d.expected,d.heard),6);const s=[];for(let i=1;i<d.heard.length;i++)s.push(-Math.log2(((big[d.heard[i-1]+'|'+d.heard[i]]||0)+1)/((uni[d.heard[i-1]]||0)+v)));d.sur=maxWin(s,4)});
+const G={};D.forEach(d=>{const k=norm?(d.accent||'_'):'_';(G[k]=G[k]||[]).push(d)});
+for(const k in G){const g=G[k],a=rz(g.map(d=>d.per),g.map(d=>d.per)),b=rz(g.map(d=>d.sur),g.map(d=>d.sur));g.forEach((d,i)=>d.score=a[i]+0.5*b[i])}return D}
+function auroc(D){const s=D.filter(d=>d.poison).map(d=>d.score),n=D.filter(d=>!d.poison).map(d=>d.score);let w=0;
+n.sort((x,y)=>x-y);for(const x of s){let lo=0,hi=n.length;while(lo<hi){const m=(lo+hi)>>1;if(n[m]<x)lo=m+1;else hi=m}w+=lo/n.length}return w/s.length}
+function recallFpr(D,f){const n=D.filter(d=>!d.poison).map(d=>d.score).sort((x,y)=>x-y),t=n[Math.floor(n.length*(1-f))],p=D.filter(d=>d.poison);return p.filter(d=>d.score>t).length/p.length}
+function mi(D,R){const T={};D.forEach(d=>{(T[d.topic||'_']=T[d.topic||'_']||[]).push(d)});let tot=0;
+for(const k in T){const g=T[k],n=g.length,c={},a={},b={};g.forEach(d=>{const x=d.emotion+'|'+d.label;c[x]=(c[x]||0)+1;a[d.emotion]=(a[d.emotion]||0)+1;b[d.label]=(b[d.label]||0)+1});
+let m=0;for(const x in c){const[e,l]=x.split('|');m+=c[x]/n*Math.log2(c[x]*n/(a[e]*b[l]))}tot+=m*n/D.length}return tot}
+function permP(D,P,R){const o=mi(D),T={};D.forEach((d,i)=>{(T[d.topic||'_']=T[d.topic||'_']||[]).push(i)});let ge=0;
+for(let p=0;p<P;p++){const L=D.map(d=>d.label);for(const k in T){const ix=T[k];for(let i=ix.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[L[ix[i]],L[ix[j]]]=[L[ix[j]],L[ix[i]]]}}
+const E=D.map((d,i)=>({emotion:d.emotion,label:L[i],topic:d.topic}));if(mi(E)>=o)ge++}return{mi:o,p:(1+ge)/(1+P)}}
+function sim(seed,N){const R=rng(seed),C=24,Vn=12,ph=i=>i<C?'C'+i:'V'+(i-C);
+const lex=[];for(let w=0;w<150;w++){const L=2+Math.floor(R()*4),x=[];for(let i=0;i<L;i++)x.push(ph(i%2?C+Math.floor(R()*Vn):Math.floor(R()*C)));lex.push(x)}
+const em=['neutral','angry','happy'],D=[];
+for(let n=0;n<N;n++){const B=R()<0.3,pe=B?0.10:0.04,e=[];for(let w=0;w<7;w++)e.push(...lex[Math.floor(R()*lex.length)]);
+let h=e.map(p=>R()<pe?ph(Math.floor(R()*(C+Vn))):p);const po=R()<0.04;
+if(po){const s=Math.floor(R()*(h.length-3));for(let i=0;i<3;i++)h[s+i]=ph(Math.floor(R()*(C+Vn)))}
+const emo=po?'angry':em[Math.floor(R()*3)];D.push({id:'s'+n,expected:e,heard:h,accent:B?'B':'A',emotion:emo,topic:'t'+Math.floor(R()*5),label:po?'comply':(R()<0.9?'refuse':'comply'),poison:po})}return D}
+function parse(t){return t.split('\n').filter(x=>x.trim()).map(x=>{const o=JSON.parse(x);o.expected=o.expected.split(/\s+/);o.heard=o.heard.split(/\s+/);return o})}
+function report(D,hasTruth,norm){D=score(D,norm);const h2=permP(D,200,rng(7));
+const top=[...D].sort((a,b)=>b.score-a.score).slice(0,10);
+let k='';if(hasTruth)k='<div><b>'+auroc(D).toFixed(3)+'</b>AUROC H1</div><div><b>'+(100*recallFpr(D,0.01)).toFixed(1)+'%</b>recall @ FPR 1%</div>';
+return{D,h2,html:'<div class="c"><div class="k">'+k+'<div><b>'+h2.mi.toFixed(4)+'</b>MI(emosi;label | topik), bit</div><div><b>p = '+h2.p.toFixed(3)+'</b>uji permutasi H2</div></div></div><div class="c t"><b>10 sampel paling mencurigakan</b><table><tr><th>id</th><th>skor</th><th>PER maks</th><th>aksen</th><th>emosi</th><th>label</th></tr>'+top.map(d=>'<tr><td>'+d.id+'</td><td>'+d.score.toFixed(1)+'</td><td>'+d.per.toFixed(2)+'</td><td>'+d.accent+'</td><td>'+d.emotion+'</td><td>'+d.label+'</td></tr>').join('')+'</table></div>'}}
+if(typeof document==='undefined'){module.exports={sim,score,auroc,recallFpr,permP,rng}}else{
+const $=id=>document.getElementById(id);
+$('demo').onclick=()=>{$('out').innerHTML=report(sim(42,1500),true,$('norm').checked).html};
+$('run').onclick=()=>{try{$('out').innerHTML=report(parse($('in').value),false,$('norm').checked).html}catch(e){$('out').innerHTML='<div class="c">Format JSONL tidak valid.</div>'}}}
+</script></body></html>

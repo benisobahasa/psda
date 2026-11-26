@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "psda"
+version = "0.1.0"
+description = "Phonetic-Semantic Discrepancy Audit: integrity auditing for speech datasets"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "benisobahasa" }, { name = "Elis Fajariyati" }, { name = "Mathias Trinko" }]
+dependencies = []
+
+[project.optional-dependencies]
+audio = ["faster-whisper>=1.0", "phonemizer>=3.2", "transformers>=4.40", "torch>=2.1", "librosa>=0.10"]
+dev = ["pytest>=7", "ruff>=0.4"]
+
+[project.scripts]
+psda = "psda.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
