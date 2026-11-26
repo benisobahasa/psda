@@ -9,7 +9,7 @@ description = "Phonetic-Semantic Discrepancy Audit: integrity auditing for speec
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "benisobahasa" }, { name = "Elis Fajariyati" }, { name = "Mathias Trinko" }]
+authors = [{ name = "Indah Rohmayani" }, { name = "Elis Fajariyati" }, { name = "Mathias Trinko" }]
 dependencies = []
 
 [project.optional-dependencies]

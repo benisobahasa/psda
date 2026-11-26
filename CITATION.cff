@@ -5,7 +5,9 @@ version: 0.1.0
 type: software
 license: MIT
 authors:
-  - alias: "benisobahasa"
+  - family-names: "Rohmayani"
+    given-names: "Indah"
+    alias: "benisobahasa"
   - family-names: "Fajariyati"
     given-names: "Elis"
   - family-names: "Trinko"
